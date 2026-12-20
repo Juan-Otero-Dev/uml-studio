@@ -1,0 +1,9 @@
+{
+  "name": "uml-studio",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
