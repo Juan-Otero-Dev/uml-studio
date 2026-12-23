@@ -6,25 +6,25 @@ test('messages add participants in the order they first appear', () => {
   const diagram = parseSequence('Shopper -> Store: Add to cart\nStore --> Shopper: Cart updated');
   assert.deepEqual(diagram.participants.map((p) => p.id), ['Shopper', 'Store']);
   assert.deepEqual(diagram.steps, [
-    { type: 'message', from: 'Shopper', to: 'Store', text: 'Add to cart', reply: false },
-    { type: 'message', from: 'Store', to: 'Shopper', text: 'Cart updated', reply: true },
+    { type: 'message', line: 1, from: 'Shopper', to: 'Store', text: 'Add to cart', reply: false },
+    { type: 'message', line: 2, from: 'Store', to: 'Shopper', text: 'Cart updated', reply: true },
   ]);
 });
 
 test('declared participants keep their label and kind, and set the order', () => {
   const diagram = parseSequence('actor Shopper\nparticipant "Web store" as Store\nparticipant Bank\nShopper -> Bank: Pay');
   assert.deepEqual(diagram.participants, [
-    { id: 'Shopper', label: 'Shopper', kind: 'actor' },
-    { id: 'Store', label: 'Web store', kind: 'participant' },
-    { id: 'Bank', label: 'Bank', kind: 'participant' },
+    { id: 'Shopper', line: 1, label: 'Shopper', kind: 'actor' },
+    { id: 'Store', line: 2, label: 'Web store', kind: 'participant' },
+    { id: 'Bank', line: 3, label: 'Bank', kind: 'participant' },
   ]);
 });
 
 test('title, notes, comments and blank lines', () => {
   const diagram = parseSequence("title Checkout\n\n' a comment\nA -> B\nnote over A, B: Both wait");
   assert.equal(diagram.title, 'Checkout');
-  assert.deepEqual(diagram.steps[0], { type: 'message', from: 'A', to: 'B', text: '', reply: false });
-  assert.deepEqual(diagram.steps[1], { type: 'note', over: ['A', 'B'], text: 'Both wait' });
+  assert.deepEqual(diagram.steps[0], { type: 'message', line: 4, from: 'A', to: 'B', text: '', reply: false });
+  assert.deepEqual(diagram.steps[1], { type: 'note', line: 5, over: ['A', 'B'], text: 'Both wait' });
 });
 
 test('a message to yourself is allowed', () => {

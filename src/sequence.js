@@ -19,9 +19,9 @@ export function parseSequence(text) {
   const diagram = { kind: 'sequence', title: '', participants: [], steps: [] };
   const known = new Map();
 
-  const participant = (id, label = id, kind = 'participant') => {
+  const participant = (id, line, label = id, kind = 'participant') => {
     if (!known.has(id)) {
-      const entry = { id, label, kind };
+      const entry = { id, line, label, kind };
       known.set(id, entry);
       diagram.participants.push(entry);
     }
@@ -36,19 +36,19 @@ export function parseSequence(text) {
       const [, kind, quoted, alias, plain] = match;
       const id = alias ?? plain;
       if (known.has(id)) throw new DiagramError(number, `"${id}" is already declared.`);
-      participant(id, quoted ?? plain, kind);
+      participant(id, number, quoted ?? plain, kind);
     } else if ((match = MESSAGE.exec(line))) {
       const [, from, arrow, to, label = ''] = match;
-      participant(from);
-      participant(to);
+      participant(from, number);
+      participant(to, number);
       // a dashed arrow is a reply, by the usual UML convention
-      diagram.steps.push({ type: 'message', from, to, text: label.trim(), reply: arrow === '-->' });
+      diagram.steps.push({ type: 'message', line: number, from, to, text: label.trim(), reply: arrow === '-->' });
     } else if ((match = NOTE.exec(line))) {
       const [, first, second, label] = match;
       for (const id of [first, second].filter(Boolean)) {
         if (!known.has(id)) throw new DiagramError(number, `The note is over "${id}", who is not in the diagram yet.`);
       }
-      diagram.steps.push({ type: 'note', over: [first, second].filter(Boolean), text: label.trim() });
+      diagram.steps.push({ type: 'note', line: number, over: [first, second].filter(Boolean), text: label.trim() });
     } else {
       throw new DiagramError(number, `I can't read "${line}". Expected a message like "A -> B: text", a participant, a note, or a title.`);
     }
