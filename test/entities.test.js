@@ -25,6 +25,7 @@ test('each end mark means the count it stands for', () => {
 test('entities are recognised, and other diagrams still are what they were', () => {
   assert.equal(kindOf(SHOP), 'entity');
   assert.equal(kindOf('A ||--|| B'), 'entity');
+  assert.equal(kindOf('class A\nA --> B'), 'class');
   assert.equal(kindOf('A -> B: entity'), 'sequence');
 });
 
