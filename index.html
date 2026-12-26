@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UML Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/style.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body data-look="bold">
+<header>
+  <h1>UML Studio</h1>
+  <label class="open">Open <select id="samples"></select></label>
+  <fieldset id="look"><legend class="unseen">Look</legend></fieldset>
+  <div class="save" role="group" aria-label="Save the diagram">
+    <button type="button" data-save="copy">Copy picture</button>
+    <button type="button" data-save="svg">SVG</button>
+    <button type="button" data-save="png" class="main">Save PNG</button>
+  </div>
+</header>
+<main>
+  <div class="canvas" id="canvas" role="group" tabindex="0" aria-label="Diagram. Arrow keys move it, plus and minus zoom, zero fits it."><div id="diagram"></div></div>
+
+  <section class="float words" id="words" aria-labelledby="words-title">
+    <div class="words__top">
+      <h2 id="words-title">Diagram text</h2>
+      <button type="button" id="copy" aria-label="Copy the text">Copy</button>
+    </div>
+    <div class="view"><div class="editor" id="editor" data-label="Diagram text"></div></div>
+    <p id="status" role="status"></p>
+  </section>
+
+  <div class="float dock" id="dock" role="toolbar" aria-label="Diagram tools">
+    <div class="group" id="add" role="group" aria-label="Add"></div>
+    <fieldset class="group" id="notation"><legend class="unseen">Notation</legend></fieldset>
+    <fieldset class="group" id="lines"><legend class="unseen">Lines</legend></fieldset>
+    <div class="group" role="group" aria-label="View">
+      <button type="button" class="tool" id="show-words" aria-pressed="true"></button>
+      <button type="button" class="tool" id="zoom-out"></button>
+      <button type="button" class="tool" id="fit"></button>
+      <button type="button" class="tool" id="zoom-in"></button>
+    </div>
+  </div>
+</main>
+</body>
+</html>

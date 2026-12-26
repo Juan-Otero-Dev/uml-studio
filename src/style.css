@@ -1,0 +1,122 @@
+/* One page, three looks. Each look sets these, and everything below uses them. */
+body[data-look="bold"] {
+  --paper: #f6f4ee; --bar: #2b2724; --on-bar: #ffffff; --panel: #ffffff; --ink: #1f1a17; --soft: #665d57; --edge: #1f1a17; --hover: #fff0e4; --accent: #f04e00; --on-accent: #ffffff; --mark: #f04e00;
+  --round: 6px; --stroke: 2px; --lift: none; --font: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --word: #b93a00; --type: #14695e; --key: #8b3f9e; --arrow: #1c58b0; --string: #8a5a00; color-scheme: light;
+}
+body[data-look="neon"] {
+  --paper: #101212; --bar: #000000; --on-bar: #ffffff; --panel: #181b1c; --ink: #ffffff; --soft: #b4bfc4; --edge: #3c4447; --hover: #14234f; --accent: #4b86ff; --on-accent: #04102e; --mark: #ffffff;
+  --round: 12px; --stroke: 1px; --lift: none; --font: system-ui, "Segoe UI", sans-serif;
+  --word: #7ea8ff; --type: #5bdb92; --key: #ff8b8f; --arrow: #ffd257; --string: #e9b8ff; color-scheme: dark;
+}
+body[data-look="sketch"] {
+  --paper: #ffffff; --bar: #ffffff; --on-bar: #1e1e1e; --panel: #ffffff; --ink: #1e1e1e; --soft: #5c5c5c; --edge: #1e1e1e; --hover: #ffe3e3; --accent: #d92626; --on-accent: #ffffff; --mark: #d92626;
+  --round: 14px 6px 12px 5px / 5px 13px 6px 15px; --stroke: 2px; --lift: none; --font: "Chalkboard SE", "Segoe Print", "Comic Neue", cursive;
+  --word: #c01f1f; --type: #1f5fb8; --key: #7d3c98; --arrow: #2f6b1f; --string: #8a5a00; color-scheme: light;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 500 15px/1.4 var(--font); color: var(--ink); background: var(--paper); }
+h1, h2, p { margin: 0; }
+button, select { font: inherit; color: inherit; cursor: pointer; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Top bar */
+header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px 20px; padding: 10px 18px; background: var(--bar); color: var(--on-bar); }
+[data-look="sketch"] header { border-bottom: 2px solid var(--edge); }
+[data-look="neon"] header { border-bottom: 1px solid var(--edge); }
+h1 { grid-area: 1 / 1; font-size: 20px; font-weight: 700; }
+.open { grid-area: 1 / 1; margin-left: 136px; display: flex; align-items: center; gap: 8px; }
+.open select { width: 172px; padding: 7px 8px; border: var(--stroke) solid var(--edge); border-radius: var(--round); background: var(--panel); color: var(--ink); }
+#look { display: flex; gap: 8px; }
+#look input, .tool input { position: absolute; opacity: 0; pointer-events: none; }
+.swatch .face { display: block; min-width: 92px; padding: 8px 16px; text-align: center; font-weight: 700; cursor: pointer; }
+/* each button already wears the look it switches to */
+.swatch--bold .face { border: 2px solid #f04e00; border-top-width: 6px; border-radius: 3px; padding-top: 4px; background: #fff0e4; color: #1f1a17; font-family: "Avenir Next", "Segoe UI", sans-serif; }
+.swatch--neon .face { border: 2px solid #4b86ff; border-radius: 9px; background: #14234f; color: #fff; font-family: system-ui, sans-serif; }
+.swatch--sketch .face { border: 2px solid #1e1e1e; border-radius: 14px 6px 12px 5px / 5px 13px 6px 15px; background: repeating-linear-gradient(135deg, #ffc2c2 0 2px, #fff 2px 7px); color: #1e1e1e; font-family: "Chalkboard SE", "Segoe Print", cursive; }
+.swatch :checked + .face { outline: 3px solid var(--on-bar); outline-offset: 3px; }
+.swatch :focus-visible + .face { outline: 3px dashed var(--on-bar); outline-offset: 3px; }
+.save { display: flex; justify-content: flex-end; gap: 6px; }
+.save button, #copy { padding: 8px 13px; border: 0; border-radius: var(--round); background: none; white-space: nowrap; }
+.save button:hover:enabled:not(.main) { background: color-mix(in srgb, var(--on-bar) 16%, transparent); }
+.save .main { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.save .main:hover:enabled { filter: brightness(1.1); }
+.save button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Canvas, filling everything under the bar */
+main { position: relative; flex: 1; min-height: 0; }
+.canvas { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; background: var(--paper); }
+.canvas:focus-visible { outline-offset: -4px; }
+.canvas.dragging { cursor: grabbing; }
+#diagram { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: opacity 0.2s; }
+.stale #diagram { opacity: 0.4; }
+#diagram svg { display: block; overflow: visible; }
+#diagram [data-line] { cursor: pointer; transition: opacity 0.15s; }
+#diagram .grab { stroke: transparent; stroke-width: 18; pointer-events: stroke; }
+#diagram .dim { opacity: 0.18; }
+#diagram .near > .wire, #diagram .near > .one, #diagram .near > .many, #diagram .picked > .wire { stroke: var(--mark); stroke-width: 3.4; }
+#diagram [data-name]:hover > .outline, #diagram .picked > .outline { stroke: var(--mark); stroke-width: 3.4; }
+#diagram [data-line]:hover > .row, #diagram .picked > .row { fill: color-mix(in srgb, var(--mark) 22%, transparent); }
+
+/* Floating panels */
+.float { position: absolute; border: var(--stroke) solid var(--edge); border-radius: var(--round); background: var(--panel); }
+.words { top: 18px; left: 18px; bottom: 18px; width: 350px; display: flex; flex-direction: column; overflow: hidden; }
+.words__top { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 6px 16px; }
+.words h2 { font-size: 17px; font-weight: 700; }
+#copy:hover { background: var(--hover); }
+#status { padding: 9px 16px; border-top: 1px solid color-mix(in srgb, var(--edge) 35%, transparent); color: var(--soft); font-size: 14px; }
+#status.error { background: #b3180f; color: #ffffff; }
+
+/* Text: the coloured lines set the size, and the textarea lies exactly on top with clear text */
+.view { position: relative; flex: 1; min-height: 0; }
+.view.more::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 40px; background: linear-gradient(90deg, transparent, var(--panel) 90%); pointer-events: none; }
+.editor { height: 100%; overflow: auto; font: 13px/22px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.sheet { position: relative; width: max-content; min-width: 100%; min-height: 100%; }
+.code { padding: 4px 0 30px; white-space: pre; }
+.line { height: 22px; padding: 0 24px 0 16px; }
+.editor textarea { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; padding: 4px 24px 30px 16px; border: 0; resize: none; overflow: hidden; background: none; color: transparent; caret-color: var(--ink); font: inherit; white-space: pre; outline: none; }
+.editor:focus-within { box-shadow: inset 4px 0 var(--accent); }
+.editor textarea::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: transparent; }
+.line.lit { background: var(--hover); box-shadow: inset 4px 0 var(--accent); }
+.line.wrong { background: color-mix(in srgb, #e02b20 28%, transparent); box-shadow: inset 4px 0 #e02b20; }
+.line .word { color: var(--word); font-weight: 700; } .line .type { color: var(--type); } .line .key { color: var(--key); font-weight: 700; }
+.line .arrow { color: var(--arrow); font-weight: 700; } .line .string { color: var(--string); } .line .comment { color: var(--soft); font-style: italic; }
+
+/* The dock: big buttons with a picture and a word */
+.dock { bottom: 18px; left: calc(50% + 184px); transform: translateX(-50%); display: flex; padding: 6px; }
+.words[hidden] ~ .dock { left: 50%; }
+.group { display: flex; gap: 2px; }
+.group:not([hidden]) ~ .group { margin-left: 6px; padding-left: 6px; border-left: 1px solid color-mix(in srgb, var(--edge) 40%, transparent); }
+.tool, .tool .face { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; }
+.tool { min-width: 60px; padding: 0; border: 0; background: none; font-size: 12px; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+.tool .face, button.tool { min-width: 60px; min-height: 54px; padding: 7px 7px 6px; border-radius: var(--round); }
+.tool svg { width: 32px; height: 24px; }
+.tool b { font-size: 15px; line-height: 24px; font-variant-numeric: tabular-nums; }
+button.tool:hover, .tool .face:hover { background: var(--hover); }
+.tool :checked + .face, .tool[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.tool :focus-visible + .face { outline: 3px solid var(--ink); outline-offset: 1px; }
+
+@media (max-width: 1240px) {
+  .words { width: 290px; }
+  .dock { left: calc(50% + 154px); }
+  .tool, .tool .face, button.tool { min-width: 46px; font-size: 11px; }
+  .tool .face, button.tool { padding-inline: 3px; }
+}
+/* Small screens stack: the diagram, then its tools, then the text */
+@media (max-width: 1000px) {
+  body { height: auto; }
+  header { grid-template-columns: 1fr; justify-items: start; }
+  h1, .open { grid-area: auto; margin: 0; }
+  .save { justify-content: flex-start; margin-left: -12px; }
+  main { display: flex; flex-direction: column; gap: 14px; padding: 0 14px 14px; }
+  .canvas { position: relative; inset: auto; flex: none; height: 46vh; margin: 0 -14px; }
+  .float { position: static; transform: none; width: auto; }
+  .dock { order: 1; flex-wrap: wrap; justify-content: center; gap: 6px 0; }
+  .words { order: 2; height: 64vh; }
+  .group:not([hidden]) ~ .group { margin: 0; padding: 0 4px; border: 0; }
+}
+@media (prefers-reduced-motion: reduce) { #diagram, #diagram [data-line] { transition: none; } }
