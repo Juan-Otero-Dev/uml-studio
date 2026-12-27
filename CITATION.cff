@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "UML Studio"
-abstract: "Write UML sequence and class diagrams as plain text and get clean SVG back, live in the browser."
+abstract: "Write database, class and sequence diagrams as plain text and get a clean drawing back, live in the browser."
 authors:
   - family-names: Otero
     given-names: Juan
