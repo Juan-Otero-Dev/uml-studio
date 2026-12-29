@@ -1,0 +1,30 @@
+{
+  "title": "UML Studio",
+  "upload_type": "software",
+  "description": "<p>Every design review reaches the same moment. Someone opens a drawing tool, spends twenty minutes nudging boxes and the diagram is out-of-date by the next sprint. UML Studio keeps the diagram as plain text, therefore changing one arrow means changing one line. You type a database, class, or sequence diagram and the page draws it as you go, keeps the boxes apart and switches the whole look with one click. Color carries meaning: in a database diagram it tells you whether a table stands alone, belongs to another table or joins two together. It runs in your browser with nothing to install and your diagrams never leave the page. The code is public to read, study, and use for noncommercial work. A diagram that is easy to change is a diagram people keep true.</p>",
+  "creators": [
+    {
+      "name": "Otero, Juan",
+      "orcid": "0009-0006-9361-2496"
+    }
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "keywords": [
+    "UML",
+    "entity relationship diagram",
+    "class diagram",
+    "sequence diagram",
+    "diagrams as text",
+    "database design",
+    "software design"
+  ],
+  "language": "eng",
+  "version": "1.0.0",
+  "related_identifiers": [
+    {
+      "relation": "isSupplementTo",
+      "identifier": "https://github.com/Juan-Otero-Dev/uml-studio/tree/v1.0.0",
+      "resource_type": "software"
+    }
+  ]
+}
